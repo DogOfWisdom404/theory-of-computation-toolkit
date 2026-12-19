@@ -1,0 +1,14 @@
+{
+  "name": "theory-of-computation-toolkit",
+  "version": "1.0.0",
+  "description": "Διαδραστικό εκπαιδευτικό εργαλείο για τη Θεωρία Υπολογισμού: αυτόματα, regex, γραμματικές, PDA, μηχανές Turing, άντληση, διαμέριση, αναγωγές.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
