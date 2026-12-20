@@ -20,7 +20,7 @@
   <div class="row"><b>Φόρτωση παραδείγματος:</b><select id="autPreset"></select></div>
   <textarea id="autText" rows="11" spellcheck="false"></textarea>
   <p class="hint">Μορφή: <code>start q0</code>, <code>final q1 q2</code>, και μία μετάβαση ανά γραμμή: <code>από σύμβολο προς</code>. Πολλά σύμβολα: <code>q0 0,1 q0</code>. Πολλοί προορισμοί (ΜΠΑ): <code>q0 0 q0,q1</code>. Ε-μετάβαση: <code>q0 ε q1</code> (ή <code>eps</code>). Σχόλια με <code>//</code>.</p>
-  <div class="row">
+  <div class="row modes">
     <button class="b" data-action="autDraw">Σχεδίαση</button>
     <button class="b s" data-action="autToDFA">ΜΠΑ → ΑΠΑ (πίνακας υποσυνόλων)</button>
     <button class="b s" data-action="autComplement">Συμπλήρωμα</button>
@@ -36,7 +36,7 @@
   <div class="row"><b>Παράδειγμα:</b><select id="rePreset"></select></div>
   <div class="row"><b>Έκφραση:</b><input type="text" id="reText" style="width:min(640px,100%)" value="(1+011)*"></div>
   <p class="hint">Σημειογραφία (όπως στα βιβλία των Lewis–Papadimitriou και Sipser): <code>+</code> = ένωση (δουλεύει και το <code>|</code>), <code>*</code> = άστρο, παράθεση = γράψιμο δίπλα-δίπλα, <code>ε</code> κενή λέξη, <code>∅</code> κενή γλώσσα, <code>Σ</code> = (ένωση όλων των συμβόλων του αλφαβήτου πάνω δεξιά). Κάθε άλλος χαρακτήρας είναι σύμβολο.</p>
-  <div class="row">
+  <div class="row modes">
     <button class="b" data-action="reNFA">Regex → ΜΠΑ</button>
     <button class="b s" data-action="reDFA">→ ΑΠΑ (πίνακας)</button>
     <button class="b s" data-action="reMin">→ Ελάχιστο ΑΠΑ</button>

@@ -18,7 +18,7 @@ const compileRegex = (src, extra) => ToC.compileRegex(src, parseSigma(), extra);
 
 /* ---------- ΣΧΕΔΙΑΣΗ SVG ---------- */
 let svgCounter=0;
-function drawAut(A){
+function drawAut(A,active){
   const id='mk'+(svgCounter++),R=22;
   const states=[...A.states];if(!states.length)return '<i>κενό αυτόματο</i>';
   const E=new Map();
@@ -51,7 +51,7 @@ function drawAut(A){
   }
   for(const q of states){
     const p=pos.get(q);
-    s+=`<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>`;
+    s+=`<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="${active&&active.has(q)?'var(--hl)':'var(--card)'}" stroke="${active&&active.has(q)?'var(--acc)':'currentColor'}" stroke-width="${active&&active.has(q)?3.2:1.6}"/>`;
     if(A.finals.has(q))s+=`<circle cx="${p.x}" cy="${p.y}" r="${R-4}" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
     s+=`<text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="${q.length>4?10:13}" fill="currentColor">${esc(q)}</text>`;
   }
@@ -82,11 +82,21 @@ function autMin(){show('autOut',()=>{const A=getAut(),al=alphaFor(A),M=minimizeA
   return autBlock('Ελάχιστο ΑΠΑ',M,'Το πλήθος καταστάσεων περιλαμβάνει την παγίδα αν υπάρχει.')})}
 function autWords(){show('autOut',()=>{const A=getAut(),al=alphaFor(A),w=enumWords(A,al,40,10);
   return `<h3>Πρώτες λέξεις της γλώσσας (κατά μήκος)</h3><div class="chips">${w.length?w.map(x=>`<span>${esc(showW(x))}</span>`).join(''):'<i>καμία λέξη μήκους ≤ 10</i>'}</div>`})}
+let runSt=null;
 function autRun(){show('autOut',()=>{const A=getAut(),syms=wordSyms($('#autWord').value),r=simulate(A,syms);
-  let h=`<h3>Εκτέλεση με w = ${esc(showW(syms.join('')))}</h3><table><tr><th>βήμα</th><th>διαβάστηκε</th><th>τρέχουσες καταστάσεις</th><th>συνολική κατάσταση (q, αδιάβαστο)</th></tr>`;
-  r.trace.forEach((t,i)=>{const st=[...t.set];h+=`<tr><td>${i}</td><td>${esc(t.read)}</td><td>${st.length?'{'+esc(st.join(', '))+'}':'∅ (πέθανε)'}</td><td>(${st.length?esc(st.join(',')):'∅'}, ${esc(t.rest||'ε')})</td></tr>`});
+  runSt={A,syms,r,k:0};return runRender()})}
+function runRender(){
+  const {A,syms,r,k}=runSt,last=r.trace.length-1;
+  let h=`<h3>Εκτέλεση με w = ${esc(showW(syms.join('')))}</h3>
+  <div class="row"><button class="b s" data-action="runPrev"${k===0?' disabled':''}>◀ Προηγούμενο</button><button class="b" data-action="runNext"${k===last?' disabled':''}>Επόμενο βήμα ▶</button><button class="b s" data-action="runAll"${k===last?' disabled':''}>Όλα</button><button class="b s" data-action="runReset"${k===0?' disabled':''}>↺ Από την αρχή</button><span class="mut">βήμα ${k} / ${last}</span></div>`;
+  h+=`<div class="svgw">${drawAut(A,r.trace[k].set)}</div><p class="mut">Η κίτρινη/έντονη κατάσταση είναι η τρέχουσα (σύνολο καταστάσεων αν το αυτόματο είναι μη αιτιοκρατικό).</p>`;
+  h+='<table><tr><th>βήμα</th><th>διαβάστηκε</th><th>τρέχουσες καταστάσεις</th><th>συνολική κατάσταση (q, αδιάβαστο)</th></tr>';
+  r.trace.slice(0,k+1).forEach((t,i)=>{const st=[...t.set];h+=`<tr${i===k?' style="background:var(--hl)"':''}><td>${i}</td><td>${esc(t.read)}</td><td>${st.length?'{'+esc(st.join(', '))+'}':'∅ (πέθανε)'}</td><td>(${st.length?esc(st.join(',')):'∅'}, ${esc(t.rest||'ε')})</td></tr>`});
   h+='</table>';
-  return h+`<p>${r.acc?'<span class="ok">✔ Η λέξη γίνεται δεκτή</span> — κάποια διαδρομή καταλήγει σε τελική κατάσταση.':'<span class="bad">✘ Η λέξη απορρίπτεται</span> — καμία διαδρομή δεν καταλήγει σε τελική.'}</p>`})}
+  if(k===last)h+=`<p>${r.acc?'<span class="ok">✔ Η λέξη γίνεται δεκτή</span> — κάποια διαδρομή καταλήγει σε τελική κατάσταση.':'<span class="bad">✘ Η λέξη απορρίπτεται</span> — καμία διαδρομή δεν καταλήγει σε τελική.'}</p>`;
+  return h}
+const runGo=f=>{if(!runSt)return;f(runSt);show('autOut',runRender)};
+const runNext=()=>runGo(s=>{if(s.k<s.r.trace.length-1)s.k++}),runPrev=()=>runGo(s=>{if(s.k>0)s.k--}),runAll=()=>runGo(s=>{s.k=s.r.trace.length-1}),runReset=()=>runGo(s=>{s.k=0});
 
 /* ===================== REGEX ===================== */
 function reNFA(){show('reOut',()=>{const {N}=compileRegex($('#reText').value);
@@ -220,8 +230,10 @@ function qKnow() { qMark(true) }
 function qUnknow() { qMark(false) }
 
 /* ===================== ΕΚΚΙΝΗΣΗ ===================== */
-const ACTIONS = { autDraw, autToDFA, autComplement, autMin, autWords, autRun, reNFA, reDFA, reMin, reWords, reTest, reEquiv, reVsAut, cfgTest, cfgEnum, cfgToPDA, pdaRun, pumpAuto, pumpManual, tmRun, partRun, partRand, redShow, redConclude, qShuffle, qReset, qShow, qKnow, qUnknow };
-document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (b && ACTIONS[b.dataset.action]) ACTIONS[b.dataset.action]() });
+const ACTIONS = { autDraw, autToDFA, autComplement, autMin, autWords, autRun, runNext, runPrev, runAll, runReset, reNFA, reDFA, reMin, reWords, reTest, reEquiv, reVsAut, cfgTest, cfgEnum, cfgToPDA, pdaRun, pumpAuto, pumpManual, tmRun, partRun, partRand, redShow, redConclude, qShuffle, qReset, qShow, qKnow, qUnknow };
+document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b || !ACTIONS[b.dataset.action]) return;
+  const g = b.closest('.modes'); if (g) { g.querySelectorAll('button').forEach(x => x.classList.remove('act')); b.classList.add('act') }
+  ACTIONS[b.dataset.action]() });
 $('#qOnlyUnk').addEventListener('change', qBuild);
 
 function loadAutPreset(p) { $('#autText').value = p.text; if (p.sigma) $('#sigma').value = p.sigma; $('#autOut').innerHTML = '' }

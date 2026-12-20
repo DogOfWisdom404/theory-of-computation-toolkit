@@ -36,3 +36,7 @@ details summary{cursor:pointer;color:var(--acc);margin:6px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+
+.modes button.b{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.modes button.b.act{background:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:default}
