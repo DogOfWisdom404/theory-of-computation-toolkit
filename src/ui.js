@@ -93,6 +93,7 @@ function runRender(){
   h+='<table><tr><th>βήμα</th><th>διαβάστηκε</th><th>τρέχουσες καταστάσεις</th><th>συνολική κατάσταση (q, αδιάβαστο)</th></tr>';
   r.trace.slice(0,k+1).forEach((t,i)=>{const st=[...t.set];h+=`<tr${i===k?' style="background:var(--hl)"':''}><td>${i}</td><td>${esc(t.read)}</td><td>${st.length?'{'+esc(st.join(', '))+'}':'∅ (πέθανε)'}</td><td>(${st.length?esc(st.join(',')):'∅'}, ${esc(t.rest||'ε')})</td></tr>`});
   h+='</table>';
+  if(!syms.length)h+='<p class="hint">💡 Το πεδίο «Έλεγχος λέξης» είναι κενό, άρα η λέξη είναι η κενή (ε) και υπάρχει μόνο το βήμα 0. Γράψε μια λέξη (π.χ. <code>abab</code>) και ξαναπάτησε «Εκτέλεση βήμα-βήμα» για να προχωράς με «Επόμενο βήμα».</p>';
   if(k===last)h+=`<p>${r.acc?'<span class="ok">✔ Η λέξη γίνεται δεκτή</span> — κάποια διαδρομή καταλήγει σε τελική κατάσταση.':'<span class="bad">✘ Η λέξη απορρίπτεται</span> — καμία διαδρομή δεν καταλήγει σε τελική.'}</p>`;
   return h}
 const runGo=f=>{if(!runSt)return;f(runSt);show('autOut',runRender)};
