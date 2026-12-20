@@ -233,7 +233,10 @@ function qUnknow() { qMark(false) }
 const ACTIONS = { autDraw, autToDFA, autComplement, autMin, autWords, autRun, runNext, runPrev, runAll, runReset, reNFA, reDFA, reMin, reWords, reTest, reEquiv, reVsAut, cfgTest, cfgEnum, cfgToPDA, pdaRun, pumpAuto, pumpManual, tmRun, partRun, partRand, redShow, redConclude, qShuffle, qReset, qShow, qKnow, qUnknow };
 document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b || !ACTIONS[b.dataset.action]) return;
   const g = b.closest('.modes'); if (g) { g.querySelectorAll('button').forEach(x => x.classList.remove('act')); b.classList.add('act') }
+  if (REDRAW.has(b.dataset.action)) lastDraw = b.dataset.action;
   ACTIONS[b.dataset.action]() });
+const REDRAW = new Set(['autDraw','autToDFA','autComplement','autMin','reNFA','reDFA','reMin']); let lastDraw = null;
+$('#hideDead').addEventListener('change', () => { if (lastDraw) ACTIONS[lastDraw]() });
 $('#qOnlyUnk').addEventListener('change', qBuild);
 
 function loadAutPreset(p) { $('#autText').value = p.text; if (p.sigma) $('#sigma').value = p.sigma; $('#autOut').innerHTML = '' }
